@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center mt-4">
+    <h1 class="display-5">Real-Time Collaborative Kanban Board</h1>
+    <p class="lead">Organize tasks, collaborate with your team, and see updates live.</p>
+    <hr />
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Create Boards</h5>
+                    <p class="card-text">Make boards for your projects and invite team members.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Track Tasks</h5>
+                    <p class="card-text">Move cards across columns like To Do, Doing and Done.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Live Updates</h5>
+                    <p class="card-text">See changes in real time with SignalR synchronization.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a class="btn btn-primary mt-3" asp-controller="Board" asp-action="Index">Go to Boards</a>
+</div>
