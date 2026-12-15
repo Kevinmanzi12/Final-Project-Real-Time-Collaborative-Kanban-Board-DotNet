@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 );
 
 INSERT INTO users (full_name, email, password_hash)
-VALUES ('Demo Owner', 'owner@demo.com', 'ZGVtbzEyMw==');
+VALUES ('Demo Owner', 'owner@demo.com', '062TFbe+XdU7MaJzs7Orpd7+cAgIMFqhajBit2ZYp5E=');
 
 INSERT INTO boards (title, owner_id) VALUES ('Sample Project Board', 1);
 
