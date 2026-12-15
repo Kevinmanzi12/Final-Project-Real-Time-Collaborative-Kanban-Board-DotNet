@@ -23,11 +23,11 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
-app.MapHub<RealtimeKanban.Hubs.BoardHub>(""/hubs/board"");
+app.MapHub<RealtimeKanban.Hubs.BoardHub>("/hubs/board");
 
 app.MapControllerRoute(
-    name: ""default"",
-    pattern: ""{controller=Home}/{action=Index}/{id?}"")
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.Run();
