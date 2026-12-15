@@ -2,6 +2,7 @@
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSignalR();
 builder.Services.AddSession();
 builder.Services.AddScoped<RealtimeKanban.Data.DbConnectionFactory>();
 
@@ -22,9 +23,11 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 
+app.MapHub<RealtimeKanban.Hubs.BoardHub>(""/hubs/board"");
+
 app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    name: ""default"",
+    pattern: ""{controller=Home}/{action=Index}/{id?}"")
     .WithStaticAssets();
 
 app.Run();
