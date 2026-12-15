@@ -97,8 +97,7 @@ namespace RealtimeKanban.Controllers
                     string storedHash = reader.GetString(reader.GetOrdinal("password_hash"));
                     string inputHash = HashPassword(model.Password);
 
-                    // also allow the seeded demo plain base64 value from sql
-                    if (storedHash == inputHash || storedHash == model.Password)
+                    if (storedHash == inputHash)
                     {
                         HttpContext.Session.SetInt32("UserId", reader.GetInt32(reader.GetOrdinal("user_id")));
                         HttpContext.Session.SetString("UserName", reader.GetString(reader.GetOrdinal("full_name")));
