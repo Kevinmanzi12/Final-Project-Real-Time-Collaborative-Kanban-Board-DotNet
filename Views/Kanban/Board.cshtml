@@ -1,0 +1,321 @@
+﻿@model RealtimeKanban.Models.KanbanBoardViewModel
+@{
+    ViewData["Title"] = Model.Board.Title;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">@Model.Board.Title</h2>
+        <small class="text-muted">Owner: @Model.Board.OwnerName | Your role: <strong>@Model.CurrentUserRole</strong></small>
+    </div>
+    <div>
+        <a class="btn btn-outline-secondary" asp-controller="Board" asp-action="Index">Back to Boards</a>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-8">
+        <div class="alert alert-info py-2 mb-0">
+            <strong>Online now:</strong> <span id="onlineUsers">just you</span>
+            <span class="ms-3 text-muted" id="editingInfo"></span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div id="liveStatus" class="alert alert-secondary py-2 mb-0">Connecting to live updates...</div>
+    </div>
+</div>
+
+@if (Model.CurrentUserRole != "Viewer")
+{
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light"><strong>Add New Column</strong></div>
+        <div class="card-body">
+            <form asp-action="AddColumn" method="post" class="row g-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="boardId" value="@Model.Board.BoardId" />
+                <div class="col-md-9">
+                    <input type="text" name="title" class="form-control" placeholder="Column title (ex: Review)" required />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">Add Column</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<div class="row">
+    @foreach (var col in Model.Columns)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <span>@col.Title</span>
+                    <span class="badge bg-light text-dark">@col.Cards.Count</span>
+                </div>
+                <div class="card-body kanban-column" data-column-id="@col.ColumnId" ondragover="allowDrop(event)" ondrop="dropCard(event, @col.ColumnId)" style="min-height: 250px; background:#f8f9fa;">
+                    @if (col.Cards.Count == 0)
+                    {
+                        <p class="text-muted small empty-msg">No cards here.</p>
+                    }
+                    @foreach (var card in col.Cards)
+                    {
+                        <div class="card mb-2 kanban-card" draggable="@(Model.CurrentUserRole != "Viewer" ? "true" : "false")" data-card-id="@card.CardId" data-version="@card.Version" ondragstart="dragCard(event, @card.CardId, @card.Version)">
+                            <div class="card-body p-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong>@card.Title</strong>
+                                    <small class="text-muted">v@card.Version</small>
+                                </div>
+                                <p class="small mb-1">@card.Description</p>
+                                <p class="small text-muted mb-2">Assignee: @card.AssigneeName</p>
+                                <div id="editing-badge-@card.CardId" class="small text-warning mb-1" style="display:none;"></div>
+
+                                @if (Model.CurrentUserRole != "Viewer")
+                                {
+                                    <details>
+                                        <summary class="small text-primary" style="cursor:pointer;" onclick="notifyEditing(@card.CardId)">Edit</summary>
+                                        <form asp-action="EditCard" method="post" class="mt-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="boardId" value="@Model.Board.BoardId" />
+                                            <input type="hidden" name="cardId" value="@card.CardId" />
+                                            <input type="hidden" name="columnId" value="@col.ColumnId" />
+                                            <input type="hidden" name="version" value="@card.Version" />
+                                            <div class="mb-2">
+                                                <input type="text" name="title" value="@card.Title" class="form-control form-control-sm" required />
+                                            </div>
+                                            <div class="mb-2">
+                                                <textarea name="description" class="form-control form-control-sm" rows="2">@card.Description</textarea>
+                                            </div>
+                                            <button type="submit" class="btn btn-sm btn-warning">Save</button>
+                                        </form>
+                                    </details>
+
+                                    <form asp-action="DeleteCard" method="post" class="d-inline" onsubmit="return confirm('Delete this card?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="boardId" value="@Model.Board.BoardId" />
+                                        <input type="hidden" name="cardId" value="@card.CardId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger mt-2">Delete</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (Model.CurrentUserRole != "Viewer")
+                {
+                    <div class="card-footer bg-white">
+                        <form asp-action="AddCard" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="boardId" value="@Model.Board.BoardId" />
+                            <input type="hidden" name="columnId" value="@col.ColumnId" />
+                            <div class="mb-2">
+                                <input type="text" name="title" class="form-control form-control-sm" placeholder="Card title" required />
+                            </div>
+                            <div class="mb-2">
+                                <textarea name="description" class="form-control form-control-sm" rows="2" placeholder="Description (optional)"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-success">Add Card</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">Board Members</div>
+            <div class="card-body">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var m in Model.Members)
+                    {
+                        <tr>
+                            <td>@m.UserName</td>
+                            <td>@m.Email</td>
+                            <td>@m.Role</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+
+                @if (Model.CurrentUserRole == "Owner")
+                {
+                    <hr />
+                    <h6>Add Member</h6>
+                    <form asp-action="AddMember" method="post" class="row g-2">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="boardId" value="@Model.Board.BoardId" />
+                        <div class="col-md-5">
+                            <input type="email" name="email" class="form-control form-control-sm" placeholder="User email" required />
+                        </div>
+                        <div class="col-md-4">
+                            <select name="role" class="form-select form-select-sm">
+                                <option value="Viewer">Viewer</option>
+                                <option value="Editor">Editor</option>
+                                <option value="Owner">Owner</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Add</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-secondary text-white">Activity Log</div>
+            <div class="card-body" style="max-height:320px; overflow-y:auto;">
+                @if (Model.Activities.Count == 0)
+                {
+                    <p class="text-muted mb-0">No activity yet.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                    @foreach (var log in Model.Activities)
+                    {
+                        <li class="list-group-item px-0">
+                            <strong>@log.UserName</strong> - @log.Action
+                            <div class="small text-muted">@log.Details</div>
+                            <div class="small text-muted">@log.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                        </li>
+                    }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="antiForgeryForm" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>
+        const boardId = "@Model.Board.BoardId";
+        const currentUserName = "@Context.Session.GetString("UserName")";
+        const canEdit = "@(Model.CurrentUserRole != "Viewer" ? "true" : "false")" === "true";
+
+        let draggedCardId = null;
+        let draggedVersion = null;
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function dragCard(ev, cardId, version) {
+            if (!canEdit) return;
+            draggedCardId = cardId;
+            draggedVersion = version;
+            ev.dataTransfer.setData("text/plain", cardId);
+        }
+
+        function dropCard(ev, targetColumnId) {
+            ev.preventDefault();
+            if (!canEdit || !draggedCardId) return;
+
+            const token = document.querySelector('#antiForgeryForm input[name="__RequestVerificationToken"]').value;
+            const formData = new URLSearchParams();
+            formData.append("boardId", boardId);
+            formData.append("cardId", draggedCardId);
+            formData.append("targetColumnId", targetColumnId);
+            formData.append("version", draggedVersion);
+            formData.append("__RequestVerificationToken", token);
+
+            fetch("/Kanban/MoveCard", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "RequestVerificationToken": token
+                },
+                body: formData.toString()
+            })
+            .then(async response => {
+                if (response.ok) {
+                    location.reload();
+                } else {
+                    const data = await response.json().catch(() => null);
+                    alert((data && data.message) ? data.message : "Could not move card. Please refresh.");
+                }
+            })
+            .catch(() => alert("Network error while moving card."));
+        }
+
+        function notifyEditing(cardId) {
+            if (connection && connection.state === signalR.HubConnectionState.Connected) {
+                connection.invoke("StartEditing", String(boardId), String(cardId), currentUserName || "Someone");
+            }
+        }
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/hubs/board")
+            .withAutomaticReconnect()
+            .build();
+
+        connection.on("BoardUpdated", function (reason) {
+            // simple way to keep all clients in sync
+            document.getElementById("liveStatus").className = "alert alert-success py-2 mb-0";
+            document.getElementById("liveStatus").innerText = "Update received (" + reason + "). Refreshing...";
+            setTimeout(function () { location.reload(); }, 700);
+        });
+
+        connection.on("PresenceUpdated", function (users) {
+            const el = document.getElementById("onlineUsers");
+            if (users && users.length > 0) {
+                el.innerText = users.join(", ");
+            } else {
+                el.innerText = "just you";
+            }
+        });
+
+        connection.on("UserEditing", function (cardId, userName) {
+            const badge = document.getElementById("editing-badge-" + cardId);
+            if (badge) {
+                badge.style.display = "block";
+                badge.innerText = userName + " is editing this card...";
+            }
+            document.getElementById("editingInfo").innerText = userName + " is editing a card";
+        });
+
+        connection.on("UserStoppedEditing", function (cardId) {
+            const badge = document.getElementById("editing-badge-" + cardId);
+            if (badge) {
+                badge.style.display = "none";
+                badge.innerText = "";
+            }
+            document.getElementById("editingInfo").innerText = "";
+        });
+
+        connection.start()
+            .then(function () {
+                document.getElementById("liveStatus").className = "alert alert-success py-2 mb-0";
+                document.getElementById("liveStatus").innerText = "Live sync connected";
+                connection.invoke("JoinBoard", String(boardId), currentUserName || "Guest");
+            })
+            .catch(function (err) {
+                console.error(err.toString());
+                document.getElementById("liveStatus").className = "alert alert-danger py-2 mb-0";
+                document.getElementById("liveStatus").innerText = "Live sync not connected";
+            });
+
+        window.addEventListener("beforeunload", function () {
+            if (connection && connection.state === signalR.HubConnectionState.Connected) {
+                connection.invoke("LeaveBoard", String(boardId));
+            }
+        });
+    </script>
+}
