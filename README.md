@@ -51,8 +51,8 @@ Then open the shown local URL in browser.
 
 ## Demo Account
 
-- Email: owner@demo.com
-- Password: demo123
+- Email: kevin@gmail.com
+- Password: 12345
 
 ## Project Notes
 

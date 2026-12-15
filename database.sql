@@ -65,21 +65,34 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 );
 
 INSERT INTO users (full_name, email, password_hash)
-VALUES ('Demo Owner', 'owner@demo.com', '062TFbe+XdU7MaJzs7Orpd7+cAgIMFqhajBit2ZYp5E=');
+VALUES ('Kevin Manzi', 'kevin@gmail.com', 'WZRHGrsBESr8wYFZ9sx0tPURuZgG2lmzyvWpwXPKz8U=');
 
-INSERT INTO boards (title, owner_id) VALUES ('Sample Project Board', 1);
+INSERT INTO users (full_name, email, password_hash)
+VALUES ('Aline Uwase', 'aline.uwase@gmail.com', 'WZRHGrsBESr8wYFZ9sx0tPURuZgG2lmzyvWpwXPKz8U=');
+
+INSERT INTO boards (title, owner_id) VALUES ('Kigali Tech Team Tasks', 1);
 
 INSERT INTO board_members (board_id, user_id, role) VALUES (1, 1, 'Owner');
+INSERT INTO board_members (board_id, user_id, role) VALUES (1, 2, 'Editor');
 
 INSERT INTO columns (board_id, title, order_index) VALUES (1, 'To Do', 1);
-INSERT INTO columns (board_id, title, order_index) VALUES (1, 'Doing', 2);
+INSERT INTO columns (board_id, title, order_index) VALUES (1, 'In Progress', 2);
 INSERT INTO columns (board_id, title, order_index) VALUES (1, 'Done', 3);
 
 INSERT INTO cards (column_id, title, description, position, assignee_id, version, created_by)
-VALUES (1, 'Setup project', 'Create the base MVC project and database connection.', 1, 1, 1, 1);
+VALUES (1, 'Prepare client meeting in Kigali', 'Confirm agenda and venue for the meeting with the client in Kigali City.', 1, 1, 1, 1);
 
 INSERT INTO cards (column_id, title, description, position, assignee_id, version, created_by)
-VALUES (2, 'Build board page', 'Show columns and cards on the kanban screen.', 1, 1, 1, 1);
+VALUES (1, 'Collect project requirements', 'Gather requirements from the team for the new community service tracking feature.', 2, 2, 1, 1);
+
+INSERT INTO cards (column_id, title, description, position, assignee_id, version, created_by)
+VALUES (2, 'Update dashboard report', 'Work on the weekly progress report for the Kigali tech team dashboard.', 1, 1, 1, 1);
+
+INSERT INTO cards (column_id, title, description, position, assignee_id, version, created_by)
+VALUES (3, 'Setup project repository', 'Created the ASP.NET MVC project and pushed the first version to GitHub.', 1, 1, 1, 1);
 
 INSERT INTO activity_logs (board_id, card_id, user_id, action, details)
-VALUES (1, 1, 1, 'Created', 'Demo card was created.');
+VALUES (1, 1, 1, 'Created', 'Card "Prepare client meeting in Kigali" was created.');
+
+INSERT INTO activity_logs (board_id, card_id, user_id, action, details)
+VALUES (1, 4, 1, 'Created', 'Card "Setup project repository" was created.');
