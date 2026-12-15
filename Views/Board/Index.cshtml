@@ -1,0 +1,85 @@
+﻿@model RealtimeKanban.Models.BoardViewModel
+@{
+    ViewData["Title"] = "Boards";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>My Boards</h2>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                @(Model.IsEdit ? "Edit Board" : "Create New Board")
+            </div>
+            <div class="card-body">
+                <form asp-action="@(Model.IsEdit ? "Edit" : "Index")" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    @if (Model.IsEdit)
+                    {
+                        <input type="hidden" asp-for="Board.BoardId" />
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Board.Title" class="form-label">Board Title</label>
+                        <input asp-for="Board.Title" class="form-control" placeholder="Enter board name" />
+                        <span asp-validation-for="Board.Title" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">@(Model.IsEdit ? "Update Board" : "Create Board")</button>
+                    @if (Model.IsEdit)
+                    {
+                        <a asp-action="Index" class="btn btn-secondary ms-2">Cancel</a>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">Board List</div>
+            <div class="card-body">
+                @if (Model.Boards.Count == 0)
+                {
+                    <p class="text-muted mb-0">No boards yet. Create your first board.</p>
+                }
+                else
+                {
+                    <table class="table table-bordered table-striped align-middle">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Owner</th>
+                                <th>Created</th>
+                                <th style="width:220px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var board in Model.Boards)
+                        {
+                            <tr>
+                                <td>@board.Title</td>
+                                <td>@board.OwnerName</td>
+                                <td>@board.CreatedAt.ToString("yyyy-MM-dd")</td>
+                                <td>
+                                    <a class="btn btn-sm btn-success" asp-controller="Kanban" asp-action="Board" asp-route-id="@board.BoardId">Open</a>
+                                    <a class="btn btn-sm btn-warning" asp-action="Edit" asp-route-id="@board.BoardId">Edit</a>
+                                    <form asp-action="Delete" asp-route-id="@board.BoardId" method="post" class="d-inline" onsubmit="return confirm('Delete this board? This will remove columns and cards too.');">
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
